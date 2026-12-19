@@ -2,11 +2,14 @@ name: etoile-post
 on:
   schedule:
     - cron: "5 * * * *"   # 매시 5분에 예약 확인
+  push:
+    paths: ["queue.json", ".github/post-now"]
   workflow_dispatch:
     inputs:
       force_id:
         description: "지금 바로 올릴 게시물 id (비우면 예약 시간 기준)"
         required: false
+concurrency: etoile-post
 permissions:
   contents: write
 jobs:
