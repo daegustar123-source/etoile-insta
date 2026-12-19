@@ -3,15 +3,26 @@ on:
   schedule:
     - cron: "0 0 * * 1"   # 매주 월요일 09시(KST) 토큰 점검
   workflow_dispatch:
+  push:
+    paths: [".github/check-trigger"]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: 토큰·계정 확인
         env:
           T: ${{ secrets.IG_ACCESS_TOKEN }}
           U: ${{ secrets.IG_USER_ID }}
         run: |
+          mkdir -p status
+          if [[ -z "$T" || -z "$U" ]]; then echo "$(date -u +%FT%TZ) FAIL secrets missing (token:${#T} id:${#U})" > status/token-check.txt; exit 0; fi
           if [[ "$T" == EAA* ]]; then API=https://graph.facebook.com/v22.0; else API=https://graph.instagram.com/v22.0; fi
-          curl -fsS "$API/$U?fields=username,media_count&access_token=$T" | python3 -c "import json,sys;d=json.load(sys.stdin);print('OK', d.get('username'), 'posts:', d.get('media_count'))"
-          if [[ "$T" != EAA* ]]; then curl -fsS "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$T" -o /dev/null && echo refreshed; fi
+          R=$(curl -sS "$API/$U?fields=username,media_count,followers_count&access_token=$T")
+          echo "$(date -u +%FT%TZ) $(echo "$R" | python3 -c "import json,sys;d=json.load(sys.stdin);print('OK',d) if 'username' in d else print('FAIL',d.get('error',{}).get('message'))")" > status/token-check.txt
+          cat status/token-check.txt
+      - run: |
+          git config user.name "etoile-bot"; git config user.email "etoile-bot@users.noreply.github.com"
+          git add status; git diff --cached --quiet || (git commit -m "token check result" && git push)
