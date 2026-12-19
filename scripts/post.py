@@ -1,9 +1,10 @@
 """에뜨왈 인스타 자동 게시: queue.json에서 시간이 된 게시물을 올리고 posted.json에 기록."""
 import json, os, sys, time, datetime, urllib.request, urllib.parse
 
-API = "https://graph.instagram.com/v22.0"
-TOKEN = os.environ["IG_ACCESS_TOKEN"]
-USER = os.environ["IG_USER_ID"]
+TOKEN = os.environ["IG_ACCESS_TOKEN"].strip()
+# EAA로 시작하면 페이스북 그래프(통합 로그인·시스템 사용자 토큰), 아니면 인스타 그래프
+API = "https://graph.facebook.com/v22.0" if TOKEN.startswith("EAA") else "https://graph.instagram.com/v22.0"
+USER = os.environ["IG_USER_ID"].strip()
 REPO = os.environ["GITHUB_REPOSITORY"]
 RAW = f"https://raw.githubusercontent.com/{REPO}/main/posts"
 

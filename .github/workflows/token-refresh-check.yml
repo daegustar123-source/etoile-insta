@@ -7,7 +7,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          curl -fsS "https://graph.instagram.com/v22.0/me?fields=username&access_token=${{ secrets.IG_ACCESS_TOKEN }}" \
-          && curl -fsS "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${{ secrets.IG_ACCESS_TOKEN }}" -o /dev/null \
-          && echo "token ok (refreshed)"
+      - name: 토큰·계정 확인
+        env:
+          T: ${{ secrets.IG_ACCESS_TOKEN }}
+          U: ${{ secrets.IG_USER_ID }}
+        run: |
+          if [[ "$T" == EAA* ]]; then API=https://graph.facebook.com/v22.0; else API=https://graph.instagram.com/v22.0; fi
+          curl -fsS "$API/$U?fields=username,media_count&access_token=$T" | python3 -c "import json,sys;d=json.load(sys.stdin);print('OK', d.get('username'), 'posts:', d.get('media_count'))"
+          if [[ "$T" != EAA* ]]; then curl -fsS "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$T" -o /dev/null && echo refreshed; fi
