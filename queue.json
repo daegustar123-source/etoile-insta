@@ -3,19 +3,19 @@
     {
       "id": "001_card01",
       "type": "carousel",
-      "publish_at": "2026-12-20T20:00:00+09:00",
+      "publish_at": "2026-12-19T19:23:10+09:00",
       "images": 6
     },
     {
       "id": "002_scent",
       "type": "carousel",
-      "publish_at": "2026-12-21T20:00:00+09:00",
+      "publish_at": "2026-12-20T20:00:00+09:00",
       "images": 5
     },
     {
       "id": "003_gift",
       "type": "carousel",
-      "publish_at": "2026-12-22T20:00:00+09:00",
+      "publish_at": "2026-12-21T20:00:00+09:00",
       "images": 4,
       "collaborators": [
         "jdcosmetic_official"
