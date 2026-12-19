@@ -1,0 +1,13 @@
+name: etoile-token-check
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # 매주 월요일 09시(KST) 토큰 점검
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS "https://graph.instagram.com/v22.0/me?fields=username&access_token=${{ secrets.IG_ACCESS_TOKEN }}" \
+          && curl -fsS "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${{ secrets.IG_ACCESS_TOKEN }}" -o /dev/null \
+          && echo "token ok (refreshed)"
