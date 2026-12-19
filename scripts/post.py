@@ -37,9 +37,20 @@ def publish(post):
     if len(urls) == 1:
         c = call(f"{USER}/media", {"image_url": urls[0], "caption": cap})["id"]
     else:
-        kids = [call(f"{USER}/media", {"image_url": u, "is_carousel_item": "true"})["id"] for u in urls]
+        tags = post.get("user_tags", {})
+        kids = []
+        for i, u in enumerate(urls, 1):
+            prm = {"image_url": u, "is_carousel_item": "true"}
+            if str(i) in tags: prm["user_tags"] = json.dumps(tags[str(i)])
+            kids.append(call(f"{USER}/media", prm)["id"])
         for k in kids: wait_ready(k)
-        c = call(f"{USER}/media", {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": cap})["id"]
+        prm = {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": cap}
+        if post.get("collaborators"): prm["collaborators"] = json.dumps(post["collaborators"])
+        try:
+            c = call(f"{USER}/media", prm)["id"]
+        except Exception:
+            prm.pop("collaborators", None)  # 공동작업 초대가 막히면 태그만 두고 게시
+            c = call(f"{USER}/media", prm)["id"]
     wait_ready(c)
     return call(f"{USER}/media_publish", {"creation_id": c})["id"]
 

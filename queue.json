@@ -11,6 +11,24 @@
       "type": "carousel",
       "publish_at": "2026-12-21T20:00:00+09:00",
       "images": 5
+    },
+    {
+      "id": "003_gift",
+      "type": "carousel",
+      "publish_at": "2026-12-22T20:00:00+09:00",
+      "images": 4,
+      "collaborators": [
+        "jdcosmetic_official"
+      ],
+      "user_tags": {
+        "3": [
+          {
+            "username": "jdcosmetic_official",
+            "x": 0.3,
+            "y": 0.6
+          }
+        ]
+      }
     }
   ]
 }
