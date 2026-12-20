@@ -1,7 +1,7 @@
 name: etoile-post
 on:
   schedule:
-    - cron: "5 * * * *"   # 매시 5분에 예약 확인
+    - cron: "*/15 * * * *"   # 15분마다 예약 확인 (GitHub 지연 대비)
   push:
     paths: ["queue.json", ".github/post-now"]
   workflow_dispatch:
